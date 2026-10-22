@@ -30,7 +30,7 @@ export default async function PublishedPage({ params }: { params: Params }) {
   }
   return (
     <div style={{ height: "100dvh", display: "grid", gridTemplateRows: "minmax(0, 1fr) auto" }}>
-      <SandpackApp files={pub.files} mode="preview" />
+      <div className="pub"><SandpackApp files={pub.files} mode="preview" /></div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 12px", borderTop: "1px solid var(--line)", background: "var(--panel)", fontSize: 12 }}>
         <span className="muted">{pub.name}</span>
         <Link href="/" style={{ color: "var(--ink-2)", textDecoration: "none" }}>Built with Glint</Link>

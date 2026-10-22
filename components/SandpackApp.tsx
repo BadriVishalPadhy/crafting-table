@@ -39,10 +39,14 @@ export function SandpackApp({
         visibleFiles: Object.keys(files),
         recompileMode: "delayed",
         recompileDelay: 400,
+        initMode: mode === "preview" ? "immediate" : "lazy",
       }}
     >
       {mode === "preview" ? (
-        <SandpackPreview style={{ height: "100vh" }} showNavigator={false} showOpenInCodeSandbox={false} showRefreshButton={false} />
+        // Same wrapper as the builder: the preview reliably clears its loading overlay inside SandpackLayout.
+        <SandpackLayout style={{ height: "100%", border: 0, borderRadius: 0 }}>
+          <SandpackPreview style={{ height: "100%" }} showNavigator={false} showOpenInCodeSandbox={false} showRefreshButton={false} />
+        </SandpackLayout>
       ) : (
         <>
           {onFilesChange && <FileSync onFilesChange={onFilesChange} />}
@@ -60,13 +64,14 @@ export function SandpackApp({
 /** Reports editor changes upward (debounced by the caller). Ignores template-internal files. */
 function FileSync({ onFilesChange }: { onFilesChange: (files: Files) => void }) {
   const { sandpack } = useSandpack();
-  const last = useRef<string>("");
+  const last = useRef<string | null>(null);
   useEffect(() => {
     const out: Files = {};
     for (const [p, f] of Object.entries(sandpack.files)) {
       if (p === "/App.tsx" || p === "/styles.css" || p.startsWith("/components/") || p.startsWith("/lib/") || p.startsWith("/data/")) out[p] = f.code;
     }
     const key = JSON.stringify(out);
+    if (last.current === null) { last.current = key; return; } // initial mount is not an edit
     if (key !== last.current) {
       last.current = key;
       onFilesChange(out);

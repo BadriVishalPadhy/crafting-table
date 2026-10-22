@@ -66,6 +66,13 @@ code, .mono { font-family: var(--font-mono), Menlo, Consolas, monospace; font-si
 .pill-ok { border-color: var(--ok); color: var(--ok); }
 .pill-warn { border-color: var(--warn); color: var(--warn); }
 
+/* Published apps: let the Sandpack preview fill its grid row. */
+.pub, .pub .sp-wrapper, .pub .sp-layout, .pub .sp-preview, .pub .sp-preview-container { height: 100%; min-height: 0; }
+/* On a preview-only page Sandpack's loading overlay can miss the bundler's "done" message and stay on top
+   of an app that has already rendered. The iframe paints underneath regardless, so the overlay is purely
+   cosmetic here; error overlays (.sp-error) are unaffected. */
+.pub .sp-loading { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

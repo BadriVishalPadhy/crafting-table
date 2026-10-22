@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { fail, requireUser } from "@/lib/auth";
 import { db, newId } from "@/lib/db";
-import { USER_DAILY_PROJECTS } from "@/lib/limits";
+import { clientIp, USER_DAILY_PROJECTS } from "@/lib/limits";
 import { starterFiles } from "@/lib/template";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,12 @@ export async function POST(req: Request) {
   const s = await requireUser();
   if (s instanceof NextResponse) return s;
 
-  let body: { name?: unknown };
+  let body: { name?: unknown; turnstileToken?: unknown };
   try { body = await req.json(); } catch { body = {}; }
   const name = (typeof body.name === "string" ? body.name.trim().slice(0, 60) : "") || "Untitled app";
+
+  const bot = await verifyTurnstile(body.turnstileToken, clientIp(req.headers));
+  if (!bot.ok) return fail(403, "bot_check", bot.reason);
 
   const midnight = new Date(); midnight.setUTCHours(0, 0, 0, 0);
   if ((await db().countProjectsSince(s.userId, midnight)) >= USER_DAILY_PROJECTS) {

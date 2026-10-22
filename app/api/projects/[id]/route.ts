@@ -21,6 +21,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const r = await requireOwnedProject(id);
   if (r instanceof NextResponse) return r;
 
+  const length = Number(req.headers.get("content-length") ?? 0);
+  if (length > 2_000_000) return fail(413, "too_large", "Project is too large to save.");
   let body: { name?: unknown; files?: unknown };
   try { body = await req.json(); } catch { return fail(400, "bad_request", "Send JSON."); }
 

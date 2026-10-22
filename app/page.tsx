@@ -47,7 +47,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         <div><b>Ship it</b><span>Publish to a public link in one click, or download a Vite project and run it anywhere.</span></div>
       </section>
 
-      <footer className={styles.foot}>Free to try with daily limits. Generated apps run in your browser; nothing is deployed to a server.</footer>
+      <footer className={styles.foot}>
+        Free to try with daily limits. Generated apps run in your browser; nothing is deployed to a server.
+        {" "}<Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
+      </footer>
     </main>
   );
 }

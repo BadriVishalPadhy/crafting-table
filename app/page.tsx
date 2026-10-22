@@ -41,7 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
       {error === "oauth_failed" && <div className={styles.notice}>GitHub sign-in failed. Try again.</div>}
       {error === "oauth_state" && <div className={styles.notice}>Sign-in session expired. Try again.</div>}
 
-      <NewProjectForm signedIn={!!session} />
+      <NewProjectForm signedIn={!!session} turnstileSiteKey={process.env.TURNSTILE_SITE_KEY ?? null} />
 
       <section className={styles.steps}>
         <div><span className={styles.stepNo}>1</span><b>Describe</b><span>Pages, data, style. A sentence is enough; more detail gets closer.</span></div>

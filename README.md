@@ -28,8 +28,8 @@ GitHub OAuth app for local dev: https://github.com/settings/developers, callback
 
 1. **Neon** (free): create a project, copy the pooled connection string to `DATABASE_URL`.
 2. **GitHub OAuth app** for production: callback `https://<your-render-host>/api/auth/github/callback`. Copy client id and secret.
-3. **Cloudflare Turnstile** (free): create a widget for your Render hostname. Copy the site key to `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and the secret to `TURNSTILE_SECRET`.
-4. **Render** (free): New > Blueprint from this repo. `render.yaml` defines the service. Fill every `sync: false` variable in the dashboard, including `NEXT_PUBLIC_SITE_URL=https://<your-render-host>`. `NEXT_PUBLIC_*` values are inlined at build time, so set them before the first build and redeploy after changing them. The server refuses to boot in production if anything required is missing (see `instrumentation.ts`).
+3. **Cloudflare Turnstile** (free): create a widget for your Render hostname. Copy the site key to `TURNSTILE_SITE_KEY` and the secret to `TURNSTILE_SECRET`.
+4. **Render** (free): New > Blueprint from this repo. `render.yaml` defines the service. Fill every `sync: false` variable in the dashboard, including `SITE_URL=https://<your-render-host>`. Every setting is read at runtime, so changing one only needs a restart, not a rebuild. The server refuses to boot in production if anything required is missing (see `instrumentation.ts`).
 5. **Keep it awake**: Render free sleeps after 15 minutes idle. Add a free UptimeRobot (or cron-job.org) monitor hitting `https://<your-render-host>/api/health` every 5 minutes. Run only this one free service in the Render workspace; 750 free hours a month cover one always-on service.
 6. **Anthropic Console**: set a monthly spend limit. It is the only control that works even if the app has a bug.
 

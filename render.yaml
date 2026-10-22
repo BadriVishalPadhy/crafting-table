@@ -18,9 +18,9 @@ services:
         sync: false
       - key: TURNSTILE_SECRET
         sync: false
-      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY
+      - key: TURNSTILE_SITE_KEY
         sync: false
-      - key: NEXT_PUBLIC_SITE_URL
+      - key: SITE_URL
         sync: false
       - key: IP_HASH_SALT
         generateValue: true

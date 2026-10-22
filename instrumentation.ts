@@ -19,9 +19,9 @@ export async function register() {
     need("GITHUB_CLIENT_SECRET");
     need("DATABASE_URL");
     need("TURNSTILE_SECRET");
-    need("NEXT_PUBLIC_TURNSTILE_SITE_KEY");
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-    if (!/^https:\/\//.test(site)) problems.push("NEXT_PUBLIC_SITE_URL must be an https URL in production");
+    need("TURNSTILE_SITE_KEY");
+    const site = process.env.SITE_URL ?? "";
+    if (!/^https:\/\//.test(site)) problems.push("SITE_URL must be an https URL in production");
     if (process.env.TRUST_PROXY !== "1") problems.push("TRUST_PROXY should be 1 behind Render/Cloudflare so rate limits see real client IPs");
   }
 

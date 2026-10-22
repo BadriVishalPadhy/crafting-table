@@ -1,6 +1,6 @@
 /**
  * Cloudflare Turnstile, verified server-side on project creation.
- * Active when TURNSTILE_SECRET is set (the widget renders when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set).
+ * Active when TURNSTILE_SECRET is set (the widget renders when TURNSTILE_SITE_KEY is set; the key is passed from the server at request time).
  * In production with no secret, creation is refused rather than silently unprotected.
  */
 export function turnstileEnabled(): boolean {

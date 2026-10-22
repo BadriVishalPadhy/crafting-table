@@ -33,7 +33,7 @@ export default async function ProjectsPage() {
           <h1 className={styles.pageTitle}>New app</h1>
           <span className="muted" style={{ fontSize: 13 }}>Signed in as {session.login}</span>
         </div>
-        <NewProjectForm signedIn />
+        <NewProjectForm signedIn turnstileSiteKey={process.env.TURNSTILE_SITE_KEY ?? null} />
       </section>
 
       <section style={{ display: "grid", gap: 14 }}>

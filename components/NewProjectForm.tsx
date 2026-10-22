@@ -5,8 +5,6 @@ import Script from "next/script";
 import { useRef, useState } from "react";
 import styles from "./NewProjectForm.module.css";
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-
 const CHIPS: { label: string; prompt: string }[] = [
   { label: "SaaS landing page", prompt: "A landing page for a project management SaaS: sticky nav, hero with product screenshot placeholder, three feature cards, logo strip, pricing with monthly/yearly toggle, testimonials, footer. Clean, lots of whitespace." },
   { label: "Finance dashboard", prompt: "A personal finance dashboard: sidebar nav, four KPI cards, a monthly spending bar chart drawn with SVG, a transactions table with search and category filter, and a dark theme." },
@@ -16,7 +14,9 @@ const CHIPS: { label: string; prompt: string }[] = [
   { label: "Waitlist page", prompt: "A waitlist page for an AI note-taking app: bold headline, email input with success state, three benefit bullets, FAQ, and a footer. Soft gradient background." },
 ];
 
-export function NewProjectForm({ signedIn }: { signedIn: boolean }) {
+/** turnstileSiteKey comes from the server at request time, so it can change without a rebuild. */
+export function NewProjectForm({ signedIn, turnstileSiteKey }: { signedIn: boolean; turnstileSiteKey?: string | null }) {
+  const SITE_KEY = turnstileSiteKey ?? null;
   const router = useRouter();
   const wrap = useRef<HTMLDivElement>(null);
   const [prompt, setPrompt] = useState("");

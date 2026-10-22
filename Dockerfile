@@ -4,13 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-# NEXT_PUBLIC_* values are inlined at build time; Render passes env vars as build args automatically
-# when they are set on the service, so set them before the first deploy.
-ARG NEXT_PUBLIC_SITE_URL
-ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
-ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY \
-    NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1
+# Every setting is read at runtime, so nothing needs to be baked into the image.
 RUN npm run build
 
 # Run

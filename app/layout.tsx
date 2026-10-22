@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${mono.variable}`}>
+    // suppressHydrationWarning on both: browser extensions (Dark Reader, ColorZilla, …) inject attributes
+    // on <html> and <body> before React loads; without this, dev mode can enter a reload loop.
+    <html lang="en" className={`${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

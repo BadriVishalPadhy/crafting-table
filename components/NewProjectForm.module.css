@@ -1,0 +1,5 @@
+.form { display: grid; gap: 10px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.textarea { resize: vertical; min-height: 96px; line-height: 1.5; font-size: 15px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.examples { display: flex; gap: 6px; flex-wrap: wrap; }
+.error { color: var(--danger); font-size: 13px; font-weight: 600; }

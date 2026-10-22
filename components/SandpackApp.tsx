@@ -12,20 +12,25 @@ import { useEffect, useRef } from "react";
 import type { Files } from "@/lib/db";
 import { EXTERNAL_RESOURCES, SANDPACK_TEMPLATE } from "@/lib/template";
 
+export type Device = "desktop" | "tablet" | "phone";
+const DEVICE_WIDTH: Record<Device, string> = { desktop: "100%", tablet: "834px", phone: "390px" };
+
 /**
  * Runs a project's files in the browser with Sandpack's bundler.
  * mode "preview": full-size preview only (published apps).
- * mode "builder": preview plus file explorer and editor; edits flow back via onFilesChange.
+ * mode "builder": preview or code view, with a device-width frame; edits flow back via onFilesChange.
  */
 export function SandpackApp({
   files,
   mode,
-  showCode = false,
+  view = "preview",
+  device = "desktop",
   onFilesChange,
 }: {
   files: Files;
   mode: "preview" | "builder";
-  showCode?: boolean;
+  view?: "preview" | "code";
+  device?: Device;
   onFilesChange?: (files: Files) => void;
 }) {
   return (
@@ -50,18 +55,35 @@ export function SandpackApp({
       ) : (
         <>
           {onFilesChange && <FileSync onFilesChange={onFilesChange} />}
-          <SandpackLayout style={{ height: "100%", border: 0, borderRadius: 0 }}>
-            {showCode && <SandpackFileExplorer style={{ height: "100%", minWidth: 180 }} autoHiddenFiles />}
-            {showCode && <SandpackCodeEditor style={{ height: "100%" }} showTabs showLineNumbers wrapContent={false} />}
-            <SandpackPreview style={{ height: "100%" }} showNavigator={false} showOpenInCodeSandbox={false} showRefreshButton />
-          </SandpackLayout>
+          {/* Both views stay mounted so the bundler keeps its state; only visibility changes. */}
+          <div style={{ height: "100%", display: view === "code" ? "block" : "none" }}>
+            <SandpackLayout style={{ height: "100%", border: 0, borderRadius: 0 }}>
+              <SandpackFileExplorer style={{ height: "100%", minWidth: 200, maxWidth: 240 }} autoHiddenFiles />
+              <SandpackCodeEditor style={{ height: "100%" }} showTabs showLineNumbers wrapContent={false} />
+            </SandpackLayout>
+          </div>
+          <div style={{ height: "100%", display: view === "preview" ? "flex" : "none", justifyContent: "center", padding: device === "desktop" ? 0 : 16, boxSizing: "border-box" }}>
+            <div
+              style={{
+                width: DEVICE_WIDTH[device], maxWidth: "100%", height: "100%",
+                borderRadius: device === "desktop" ? 0 : 14, overflow: "hidden",
+                border: device === "desktop" ? 0 : "1px solid var(--line-strong)",
+                boxShadow: device === "desktop" ? "none" : "0 30px 80px -30px rgba(0,0,0,0.9)",
+                background: "#fff",
+              }}
+            >
+              <SandpackLayout style={{ height: "100%", border: 0, borderRadius: 0 }}>
+                <SandpackPreview style={{ height: "100%" }} showNavigator={false} showOpenInCodeSandbox={false} showRefreshButton />
+              </SandpackLayout>
+            </div>
+          </div>
         </>
       )}
     </SandpackProvider>
   );
 }
 
-/** Reports editor changes upward (debounced by the caller). Ignores template-internal files. */
+/** Reports editor changes upward (debounced by the caller). Ignores template-internal files and the initial mount. */
 function FileSync({ onFilesChange }: { onFilesChange: (files: Files) => void }) {
   const { sandpack } = useSandpack();
   const last = useRef<string | null>(null);
@@ -71,7 +93,7 @@ function FileSync({ onFilesChange }: { onFilesChange: (files: Files) => void }) 
       if (p === "/App.tsx" || p === "/styles.css" || p.startsWith("/components/") || p.startsWith("/lib/") || p.startsWith("/data/")) out[p] = f.code;
     }
     const key = JSON.stringify(out);
-    if (last.current === null) { last.current = key; return; } // initial mount is not an edit
+    if (last.current === null) { last.current = key; return; }
     if (key !== last.current) {
       last.current = key;
       onFilesChange(out);

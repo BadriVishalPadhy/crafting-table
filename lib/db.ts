@@ -59,6 +59,7 @@ export interface Store {
 
   upsertPublish(p: Publish): Promise<void>;
   getPublish(slug: string): Promise<Publish | null>;
+  listRecentPublishes(limit?: number): Promise<Pick<Publish, "slug" | "name" | "publishedAt">[]>;
 
   recordIpHit(ipHash: string, at: Date): Promise<void>;
   countIpHitsSince(ipHash: string, since: Date): Promise<number>;
@@ -89,6 +90,9 @@ function memoryStore(): Store {
     async listMessages(pid, limit = 50) { return messages.filter((m) => m.projectId === pid).slice(-limit); },
     async upsertPublish(p) { publishes.set(p.slug, p); },
     async getPublish(slug) { return publishes.get(slug) ?? null; },
+    async listRecentPublishes(limit = 6) {
+      return [...publishes.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit).map(({ slug, name, publishedAt }) => ({ slug, name, publishedAt }));
+    },
     async recordIpHit(ipHash, at) { hits.push({ ipHash, at: at.getTime() }); },
     async countIpHitsSince(ipHash, since) { return hits.filter((h) => h.ipHash === ipHash && h.at >= since.getTime()).length; },
     async countGenerationsSince(since) { return gens.filter((t) => t >= since.getTime()).length; },
@@ -166,6 +170,11 @@ function neonStore(url: string): Store {
       if (!r[0]) return null;
       const p = r[0];
       return { slug: p.slug as string, projectId: p.project_id as string, ownerId: p.owner_id as string, name: p.name as string, files: p.files as Files, publishedAt: new Date(p.published_at as string).toISOString() };
+    },
+    async listRecentPublishes(limit = 6) {
+      await ensure();
+      const rows = await sql`SELECT slug, name, published_at FROM publishes ORDER BY published_at DESC LIMIT ${limit}`;
+      return rows.map((r) => ({ slug: r.slug as string, name: r.name as string, publishedAt: new Date(r.published_at as string).toISOString() }));
     },
     async recordIpHit(ipHash, at) {
       await ensure();

@@ -7,15 +7,18 @@ import styles from "./NewProjectForm.module.css";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-const EXAMPLES = [
-  "A landing page for a coffee subscription with pricing tiers and an FAQ",
-  "A personal finance dashboard with a transactions table and monthly chart",
-  "A recipe app with a searchable grid of cards and a detail view",
+const CHIPS: { label: string; prompt: string }[] = [
+  { label: "SaaS landing page", prompt: "A landing page for a project management SaaS: sticky nav, hero with product screenshot placeholder, three feature cards, logo strip, pricing with monthly/yearly toggle, testimonials, footer. Clean, lots of whitespace." },
+  { label: "Finance dashboard", prompt: "A personal finance dashboard: sidebar nav, four KPI cards, a monthly spending bar chart drawn with SVG, a transactions table with search and category filter, and a dark theme." },
+  { label: "Recipe app", prompt: "A recipe app with a searchable grid of recipe cards (image, title, time, tags), a filter bar by cuisine, and a detail panel that opens with ingredients and steps." },
+  { label: "Portfolio", prompt: "A personal portfolio for a product designer: hero with name and one-line bio, selected work grid with hover captions, about section, contact form (frontend only). Editorial type, generous spacing." },
+  { label: "Kanban board", prompt: "A kanban board with three columns, drag-free move buttons, add-card form, card labels and due dates, all in local state. Compact and keyboard friendly." },
+  { label: "Waitlist page", prompt: "A waitlist page for an AI note-taking app: bold headline, email input with success state, three benefit bullets, FAQ, and a footer. Soft gradient background." },
 ];
 
 export function NewProjectForm({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
-  const formRef = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,8 +29,8 @@ export function NewProjectForm({ signedIn }: { signedIn: boolean }) {
     if (!signedIn) { window.location.href = "/api/auth/github"; return; }
     setBusy(true); setError(null);
     try {
-      const token = formRef.current?.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value ?? null;
-      const name = text.split(/[.\n]/)[0].slice(0, 60);
+      const token = wrap.current?.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value ?? null;
+      const name = text.split(/[.:\n]/)[0].slice(0, 60);
       const res = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, turnstileToken: token }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? "Could not create the project");
@@ -35,33 +38,42 @@ export function NewProjectForm({ signedIn }: { signedIn: boolean }) {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
       setBusy(false);
-      // Turnstile tokens are single-use; ask the widget for a fresh one.
       (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
     }
   }
 
   return (
-    <div className={styles.form} ref={formRef}>
+    <div className={styles.wrap} ref={wrap}>
       {SITE_KEY && signedIn && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />}
-      <textarea
-        className={`input ${styles.textarea}`}
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) start(); }}
-        placeholder="Describe the frontend you want…"
-        rows={4}
-        maxLength={4000}
-      />
-      {SITE_KEY && signedIn && <div className="cf-turnstile" data-sitekey={SITE_KEY} data-theme="dark" data-size="flexible" />}
-      <div className={styles.row}>
-        <div className={styles.examples}>
-          {EXAMPLES.map((ex) => <button key={ex} className="btn btn-ghost btn-sm" type="button" onClick={() => setPrompt(ex)}>{ex.split(" ").slice(0, 4).join(" ")}…</button>)}
+      <div className={styles.composer}>
+        <textarea
+          className={styles.textarea}
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); start(); } }}
+          placeholder="Ask Glint to build a landing page, a dashboard, a portfolio…"
+          rows={3}
+          maxLength={4000}
+          disabled={busy}
+        />
+        <div className={styles.bar}>
+          <span className={styles.hint}>Enter to build · Shift+Enter for a new line</span>
+          <button className={`btn ${prompt.trim().length >= 4 ? "btn-accent" : ""} ${styles.go}`} onClick={start} disabled={busy || prompt.trim().length < 4} aria-label="Build">
+            {busy ? <span className={styles.spinner} /> : signedIn ? <ArrowUp /> : "Sign in to build"}
+          </button>
         </div>
-        <button className="btn btn-primary" onClick={start} disabled={busy || prompt.trim().length < 4}>
-          {busy ? "Starting…" : signedIn ? "Build it" : "Sign in with GitHub to build"}
-        </button>
+      </div>
+      {SITE_KEY && signedIn && <div className="cf-turnstile" data-sitekey={SITE_KEY} data-theme="dark" data-size="flexible" />}
+      <div className={styles.chips}>
+        {CHIPS.map((c) => (
+          <button key={c.label} type="button" className={styles.chip} onClick={() => setPrompt(c.prompt)} disabled={busy}>{c.label}</button>
+        ))}
       </div>
       {error && <div className={styles.error}>{error}</div>}
     </div>
   );
+}
+
+function ArrowUp() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>;
 }

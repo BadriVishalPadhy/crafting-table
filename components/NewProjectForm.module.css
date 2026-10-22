@@ -1,5 +1,41 @@
-.form { display: grid; gap: 10px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-.textarea { resize: vertical; min-height: 96px; line-height: 1.5; font-size: 15px; }
-.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.examples { display: flex; gap: 6px; flex-wrap: wrap; }
-.error { color: var(--danger); font-size: 13px; font-weight: 600; }
+.wrap { display: grid; gap: 14px; }
+
+.composer {
+  position: relative;
+  display: grid; gap: 8px;
+  padding: 12px 12px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+}
+.composer::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; z-index: -1;
+  background: var(--grad); opacity: 0; filter: blur(14px); transition: opacity .25s;
+}
+.composer:focus-within { border-color: rgba(255,255,255,0.28); }
+.composer:focus-within::before { opacity: 0.35; }
+
+.textarea {
+  width: 100%; resize: none; border: 0; background: transparent; color: var(--ink);
+  font-size: 15.5px; line-height: 1.5; padding: 4px 4px 0; min-height: 72px;
+}
+.textarea:focus { outline: none; }
+.textarea::placeholder { color: var(--ink-3); }
+
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.hint { font-size: 12px; color: var(--ink-3); }
+.go { height: 34px; min-width: 34px; padding: 0 10px; border-radius: 10px; }
+.spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip {
+  height: 30px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(255,255,255,0.02); color: var(--ink-2);
+  font-size: 12.5px; transition: border-color .12s, color .12s, background .12s;
+}
+.chip:hover { border-color: var(--line-strong); color: var(--ink); background: var(--panel-2); }
+.chip:disabled { opacity: 0.5; cursor: default; }
+
+.error { color: var(--danger); font-size: 13px; text-align: center; }

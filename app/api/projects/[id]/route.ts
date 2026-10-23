@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { fail, requireOwnedProject } from "@/lib/auth";
 import { db, type Files } from "@/lib/db";
-import { MAX_FILE_CHARS, MAX_FILES, normalizePath, PROTECTED } from "@/lib/generate";
+import { MAX_FILE_CHARS, MAX_FILES, MAX_PROJECT_CHARS, normalizePath, projectChars, PROTECTED } from "@/lib/generate";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +42,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     }
     if (!files["/App.tsx"]) return fail(400, "bad_file", "/App.tsx is required.");
     if (Object.keys(files).length > MAX_FILES) return fail(400, "bad_file", `Too many files (max ${MAX_FILES}).`);
+    if (projectChars(files) > MAX_PROJECT_CHARS) return fail(413, "project_too_large", `Project is over ${Math.round(MAX_PROJECT_CHARS / 1000)}k characters. Remove or shrink a file.`);
     patch.files = files;
   }
   await db().updateProject(id, patch);

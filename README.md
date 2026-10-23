@@ -10,7 +10,7 @@ A Lovable-style builder limited, on purpose, to frontend-only React + Tailwind a
 - Live preview, file explorer and code editor (edits save automatically).
 - Publish a snapshot to a public link at `/p/<slug>`.
 - Download a runnable Vite project as a zip.
-- GitHub sign-in. Free tier guarded by a site-wide daily cap, per-user and per-IP hourly caps, a daily project cap, a per-project lifetime budget, and a Turnstile check on project creation.
+- GitHub sign-in. Free tier guarded by a site-wide daily generation cap and daily dollar budget, per-user and per-IP hourly caps, a daily project cap, a per-project lifetime budget, a per-project size cap, and a Turnstile check on project creation.
 
 ## Local dev
 
@@ -37,7 +37,9 @@ Optional later: a custom domain through Cloudflare (DNS + proxy); the CSP and co
 
 ## Spend model
 
-Sonnet 5.5 list price is $2 per million input tokens and $10 per million output. A first build of a multi-section page costs about 5 cents; a targeted edit 2 to 4 cents (the system prompt is cached, the current files are sent as input). Defaults: 400 generations a day site-wide (about $15 a day worst case), 20 per user per hour, 30 per network per hour, 15 projects per user per day, $1.00 lifetime per project. All in `render.yaml`.
+Sonnet 5.5 list price is $2 per million input tokens and $10 per million output. A first build of a multi-section page costs about 5 cents; a targeted edit 2 to 4 cents (the system prompt is cached, the current files are sent as input). A project is capped at 160k characters of code, so one generation can never cost more than about 25 cents even if someone pads the files on purpose.
+
+Defaults: 400 generations and $15.00 a day site-wide (whichever comes first), 20 per user per hour, 30 per network per hour, 15 projects per user per day, $1.00 lifetime per project. All in `render.yaml`. Every counter is reserved atomically in Postgres before the model call, so parallel requests cannot slip under a cap; the reservation books the 25-cent worst case and is corrected to the real cost afterwards.
 
 ## Layout
 

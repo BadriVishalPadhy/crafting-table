@@ -15,6 +15,9 @@ import type { Files, Message } from "./db";
 
 export const MAX_FILES = 24;
 export const MAX_FILE_CHARS = 40_000;
+/** Total chars of editable files in one project. Every turn sends them all to the model, so this
+ *  bounds the input cost of a generation (~40k tokens, about 8 cents) no matter what a user saves. */
+export const MAX_PROJECT_CHARS = 160_000;
 export const PROTECTED = new Set(["/index.tsx", "/public/index.html", "/package.json", "tsconfig.json"]);
 
 // Stable prefix: cached across every call.
@@ -73,12 +76,22 @@ export function normalizePath(p: string): string | null {
   return path;
 }
 
+/** Chars the model will see for this project (editable files only). */
+export function projectChars(files: Files): number {
+  let n = 0;
+  for (const [p, code] of Object.entries(files)) if (!PROTECTED.has(p)) n += code.length;
+  return n;
+}
+
 export function applyGeneration(current: Files, gen: ParsedGeneration): Files {
   const next: Files = { ...current };
   for (const p of gen.deletes) delete next[p];
   for (const [p, code] of Object.entries(gen.files)) next[p] = code;
   if (Object.keys(next).filter((p) => !PROTECTED.has(p)).length > MAX_FILES) {
     throw new Error(`Too many files (max ${MAX_FILES}).`);
+  }
+  if (projectChars(next) > MAX_PROJECT_CHARS) {
+    throw new Error("The app got too large for one project. Ask to remove or shrink a section, or start a new project.");
   }
   if (!next["/App.tsx"]) throw new Error("The generation removed /App.tsx.");
   return next;
@@ -97,6 +110,7 @@ export interface GenerateInput {
   history: Message[];     // prior turns, oldest first
   request: string;        // the new user message
   onText?: (delta: string) => void;
+  signal?: AbortSignal;   // aborting stops paying for output when the client is gone
 }
 
 export interface GenerateResult {
@@ -125,7 +139,7 @@ export async function generate(input: GenerateInput): Promise<GenerateResult> {
     system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
     output_config: { effort: "medium" },
     messages: turns,
-  });
+  }, { signal: input.signal });
   if (input.onText) stream.on("text", (delta) => input.onText!(delta));
   const message = await stream.finalMessage();
 

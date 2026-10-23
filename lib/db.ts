@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 
 /**
  * Postgres (Neon) when DATABASE_URL is set; in-memory otherwise (dev only, resets on restart).
- * Tables: users, projects (files as JSON), messages (chat per project), publishes, ip_hits.
+ * Tables: users, projects (files as JSON), messages (chat per project), publishes, quota (atomic counters for spend guards).
  */
 
 export interface User {
@@ -61,10 +61,12 @@ export interface Store {
   getPublish(slug: string): Promise<Publish | null>;
   listRecentPublishes(limit?: number): Promise<Pick<Publish, "slug" | "name" | "publishedAt">[]>;
 
-  recordIpHit(ipHash: string, at: Date): Promise<void>;
-  countIpHitsSince(ipHash: string, since: Date): Promise<number>;
-  countGenerationsSince(since: Date): Promise<number>;
-  recordGeneration(at: Date): Promise<void>;
+  /**
+   * Atomically add `delta` to a counter row, but only if the result stays within `max`.
+   * Returns false (and changes nothing) when a limit would be exceeded. One statement, so
+   * concurrent requests cannot all slip under a cap. Rows expire; `expiresAt` is set on create.
+   */
+  bumpQuota(key: string, delta: { n: number; cents: number }, max: { n: number; cents: number }, expiresAt: Date): Promise<boolean>;
 }
 
 /* ------------------------------ in-memory ------------------------------ */
@@ -75,8 +77,7 @@ function memoryStore(): Store {
   const projects = new Map<string, Project>();
   const messages: Message[] = [];
   const publishes = new Map<string, Publish>();
-  const hits: { ipHash: string; at: number }[] = [];
-  const gens: number[] = [];
+  const quota = new Map<string, { n: number; cents: number; exp: number }>();
   return {
     async upsertUser(u) { users.set(u.id, u); },
     async getUser(id) { return users.get(id) ?? null; },
@@ -93,10 +94,15 @@ function memoryStore(): Store {
     async listRecentPublishes(limit = 6) {
       return [...publishes.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit).map(({ slug, name, publishedAt }) => ({ slug, name, publishedAt }));
     },
-    async recordIpHit(ipHash, at) { hits.push({ ipHash, at: at.getTime() }); },
-    async countIpHitsSince(ipHash, since) { return hits.filter((h) => h.ipHash === ipHash && h.at >= since.getTime()).length; },
-    async countGenerationsSince(since) { return gens.filter((t) => t >= since.getTime()).length; },
-    async recordGeneration(at) { gens.push(at.getTime()); },
+    async bumpQuota(key, delta, max, expiresAt) {
+      const now = Date.now();
+      for (const [k, v] of quota) if (v.exp < now) quota.delete(k);
+      const cur = quota.get(key) ?? { n: 0, cents: 0, exp: expiresAt.getTime() };
+      const n = cur.n + delta.n, cents = cur.cents + delta.cents;
+      if (n > max.n || cents > max.cents) return false;
+      quota.set(key, { n, cents, exp: cur.exp });
+      return true;
+    },
   };
 }
 
@@ -112,9 +118,7 @@ function neonStore(url: string): Store {
     await sql`CREATE TABLE IF NOT EXISTS messages (id text PRIMARY KEY, project_id text NOT NULL, role text NOT NULL, content text NOT NULL, created_at timestamptz NOT NULL)`;
     await sql`CREATE INDEX IF NOT EXISTS messages_project_idx ON messages (project_id, created_at)`;
     await sql`CREATE TABLE IF NOT EXISTS publishes (slug text PRIMARY KEY, project_id text NOT NULL, owner_id text NOT NULL, name text NOT NULL, files jsonb NOT NULL, published_at timestamptz NOT NULL)`;
-    await sql`CREATE TABLE IF NOT EXISTS ip_hits (ip_hash text NOT NULL, at timestamptz NOT NULL)`;
-    await sql`CREATE INDEX IF NOT EXISTS ip_hits_idx ON ip_hits (ip_hash, at)`;
-    await sql`CREATE TABLE IF NOT EXISTS generations (at timestamptz NOT NULL)`;
+    await sql`CREATE TABLE IF NOT EXISTS quota (key text PRIMARY KEY, n int NOT NULL DEFAULT 0, cents int NOT NULL DEFAULT 0, expires_at timestamptz NOT NULL)`;
   })());
 
   const user = (r: Record<string, unknown>): User => ({
@@ -176,22 +180,17 @@ function neonStore(url: string): Store {
       const rows = await sql`SELECT slug, name, published_at FROM publishes ORDER BY published_at DESC LIMIT ${limit}`;
       return rows.map((r) => ({ slug: r.slug as string, name: r.name as string, publishedAt: new Date(r.published_at as string).toISOString() }));
     },
-    async recordIpHit(ipHash, at) {
+    async bumpQuota(key, delta, max, expiresAt) {
       await ensure();
-      await sql`INSERT INTO ip_hits VALUES (${ipHash}, ${at.toISOString()})`;
-      if (Math.random() < 0.05) await sql`DELETE FROM ip_hits WHERE at < now() - interval '2 hours'`;
+      // Upsert with the limit in the WHERE clause: Postgres takes a row lock, so two concurrent
+      // callers serialize and the second one sees the first one's increment.
+      const rows = await sql`INSERT INTO quota (key, n, cents, expires_at) VALUES (${key}, ${delta.n}, ${delta.cents}, ${expiresAt.toISOString()})
+                             ON CONFLICT (key) DO UPDATE SET n = quota.n + ${delta.n}, cents = quota.cents + ${delta.cents}
+                             WHERE quota.n + ${delta.n} <= ${max.n} AND quota.cents + ${delta.cents} <= ${max.cents}
+                             RETURNING n`;
+      if (Math.random() < 0.02) await sql`DELETE FROM quota WHERE expires_at < now()`;
+      return rows.length > 0;
     },
-    async countIpHitsSince(ipHash, since) {
-      await ensure();
-      const r = await sql`SELECT count(*)::int AS n FROM ip_hits WHERE ip_hash = ${ipHash} AND at >= ${since.toISOString()}`;
-      return r[0].n as number;
-    },
-    async countGenerationsSince(since) {
-      await ensure();
-      const r = await sql`SELECT count(*)::int AS n FROM generations WHERE at >= ${since.toISOString()}`;
-      return r[0].n as number;
-    },
-    async recordGeneration(at) { await ensure(); await sql`INSERT INTO generations VALUES (${at.toISOString()})`; },
   };
 }
 

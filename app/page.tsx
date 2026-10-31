@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { NewProjectForm } from "@/components/NewProjectForm";
 import { db } from "@/lib/db";
+import { DESCRIBE_BLOCKS, HERO_BLOCKS, IsoScene, REFINE_BLOCKS, SHIP_BLOCKS } from "@/components/Iso";
+import { SiteNav } from "@/components/SiteNav";
 import { githubConfigured } from "@/lib/github-oauth";
 import { getSession } from "@/lib/session";
 import styles from "./page.module.css";
@@ -12,75 +14,86 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   const configured = githubConfigured();
 
   return (
-    <main className={styles.main}>
-      <div className={styles.glow} aria-hidden="true" />
+    <main className={styles.page}>
+      <div className={styles.dots} aria-hidden="true" />
+      <SiteNav session={session} />
 
-      <nav className={styles.nav}>
-        <Link href="/" className={styles.brand}><span className={styles.brandMark} />Crafting Table</Link>
-        <div className={styles.navRight}>
-          {session ? (
-            <>
-              <Link href="/projects" className="btn btn-ghost btn-sm">My apps</Link>
-              <form action="/api/auth/logout" method="post"><button className="btn btn-ghost btn-sm" type="submit">Sign out</button></form>
-              {session.avatarUrl && <img className={styles.avatar} src={session.avatarUrl} alt="" width={28} height={28} />}
-            </>
-          ) : (
-            <a className="btn btn-sm" href="/api/auth/github"><GitHubMark />Sign in with GitHub</a>
-          )}
-        </div>
-      </nav>
-
-      <header className={styles.hero}>
-        <h1 className={styles.title}>What do you want to build?</h1>
-        <p className={styles.lede}>Describe a frontend. Crafting Table writes the React, shows it live, and lets you edit the code or publish it in one click.</p>
-      </header>
-
-      {!configured && (
-        <div className={styles.notice}>Sign-in is not configured yet. Set <code>GITHUB_CLIENT_ID</code> and <code>GITHUB_CLIENT_SECRET</code> in <code>.env.local</code>.</div>
-      )}
-      {error === "oauth_failed" && <div className={styles.notice}>GitHub sign-in failed. Try again.</div>}
-      {error === "oauth_state" && <div className={styles.notice}>Sign-in session expired. Try again.</div>}
-
-      <NewProjectForm signedIn={!!session} turnstileSiteKey={process.env.TURNSTILE_SITE_KEY ?? null} />
-
-      <section className={styles.steps}>
-        <div><span className={styles.stepNo}>1</span><b>Describe</b><span>Pages, data, style. A sentence is enough; more detail gets closer.</span></div>
-        <div><span className={styles.stepNo}>2</span><b>Refine</b><span>Ask for changes in plain words. Each turn touches only what you asked.</span></div>
-        <div><span className={styles.stepNo}>3</span><b>Ship</b><span>Edit the TypeScript, publish to a link, or download a Vite project.</span></div>
-      </section>
-
-      {recent.length > 0 && (
-        <section className={styles.gallery}>
-          <div className={styles.galleryHead}>
-            <span className="label">Recently published</span>
-            <span className="muted">Built by people with Crafting Table</span>
+      <div className={styles.main}>
+        <header className={styles.hero}>
+          <div className={styles.heroText}>
+            <span className="eyebrow">Prompt · Preview · Publish</span>
+            <h1 className={styles.title}><b>Describe it.</b><span>Craft it.</span></h1>
+            <p className={styles.tagline}>Frontend apps from a sentence, running live in your browser.</p>
+            <p className={styles.lede}>Crafting Table writes the React and Tailwind, shows it live, and lets you edit the code, publish it to a link, or download it as a Vite project.</p>
           </div>
-          <div className={styles.galleryGrid}>
-            {recent.map((p, i) => (
-              <a key={p.slug} href={`/p/${p.slug}`} target="_blank" rel="noopener noreferrer" className={styles.tile} style={{ "--hue": (hash(p.slug) % 360) } as React.CSSProperties}>
-                <div className={styles.tileArt}><span>{initials(p.name)}</span></div>
-                <div className={styles.tileMeta}>
-                  <span className={styles.tileName}>{p.name}</span>
-                  <span className="muted">{timeAgo(p.publishedAt)}</span>
+          <div className={styles.heroArt}>
+            <IsoScene blocks={HERO_BLOCKS} unit={30} className={styles.heroIso} label="A crafting table with glowing blocks placed on its grid" />
+            <span className={styles.heroCaption}>3 × 3 grid · 1 prompt</span>
+          </div>
+        </header>
+
+        {!configured && (
+          <div className={styles.notice}>Sign-in is not configured yet. Set <code>GITHUB_CLIENT_ID</code> and <code>GITHUB_CLIENT_SECRET</code> in <code>.env.local</code>.</div>
+        )}
+        {error === "oauth_failed" && <div className={styles.notice}>GitHub sign-in failed. Try again.</div>}
+        {error === "oauth_state" && <div className={styles.notice}>Sign-in session expired. Try again.</div>}
+
+        <section className={styles.build} aria-label="Start a new app">
+          <NewProjectForm signedIn={!!session} turnstileSiteKey={process.env.TURNSTILE_SITE_KEY ?? null} />
+        </section>
+
+        <section className={styles.how} aria-labelledby="how-title">
+          <h2 id="how-title" className="eyebrow">How it works</h2>
+          <div className={styles.steps}>
+            {STEPS.map((step, i) => (
+              <article key={step.title} className={styles.step}>
+                <span className={styles.stepNo} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <div className={styles.stepCard}>
+                  <h3>{step.title}</h3>
+                  <span className="pill">{step.tag}</span>
+                  <IsoScene blocks={step.blocks} unit={22} className={styles.stepIso} />
+                  <p>{step.text}</p>
                 </div>
-                <span className="muted" style={{ fontSize: 11 }}>{String(i + 1).padStart(2, "0")}</span>
-              </a>
+              </article>
             ))}
           </div>
         </section>
-      )}
 
-      <footer className={styles.foot}>
-        <span>Free to try with daily limits. Apps run in your browser; nothing is deployed to a server.</span>
-        <span><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
-      </footer>
+        {recent.length > 0 && (
+          <section className={styles.gallery} aria-labelledby="recent-title">
+            <div className={styles.galleryHead}>
+              <h2 id="recent-title" className="eyebrow">Recently published</h2>
+              <span className="muted">Built by people with Crafting Table</span>
+            </div>
+            <div className={styles.galleryGrid}>
+              {recent.map((p, i) => (
+                <a key={p.slug} href={`/p/${p.slug}`} target="_blank" rel="noopener noreferrer" className={styles.tile} style={{ "--hue": 250 + (hash(p.slug) % 40) } as React.CSSProperties}>
+                  <div className={styles.tileArt}><span>{initials(p.name)}</span></div>
+                  <div className={styles.tileMeta}>
+                    <span className={styles.tileName}>{p.name}</span>
+                    <span className="muted">{timeAgo(p.publishedAt)}</span>
+                  </div>
+                  <span className={styles.tileNo}>{String(i + 1).padStart(2, "0")}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <footer className={styles.foot}>
+          <span>Free to try with daily limits. Apps run in your browser; nothing is deployed to a server.</span>
+          <span><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
+        </footer>
+      </div>
     </main>
   );
 }
 
-function GitHubMark() {
-  return <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>;
-}
+const STEPS = [
+  { title: "Describe", tag: "One sentence · or ten", blocks: DESCRIBE_BLOCKS, text: "Pages, data, style. A sentence is enough; more detail gets closer to what you have in mind." },
+  { title: "Refine", tag: "Plain words · live", blocks: REFINE_BLOCKS, text: "Ask for changes in plain words. Each turn touches only what you asked and the preview updates as it writes." },
+  { title: "Ship", tag: "Link · zip · code", blocks: SHIP_BLOCKS, text: "Edit the TypeScript yourself, publish to a public link, or download a runnable Vite project." },
+];
 
 function hash(s: string): number { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 function initials(name: string): string {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Files, Message } from "@/lib/db";
 import { SandpackApp, type Device } from "./SandpackApp";
+import { BrandMark } from "./Iso";
 import styles from "./Builder.module.css";
 
 interface Props {
@@ -165,7 +166,7 @@ export function Builder(p: Props) {
     <div className={`${styles.page} ${chatOpen ? "" : styles.chatClosed}`}>
       <header className={styles.top}>
         <div className={styles.topLeft}>
-          <Link href="/projects" className={styles.home} aria-label="My apps"><span className={styles.mark} /></Link>
+          <Link href="/projects" className={styles.home} aria-label="My apps"><BrandMark size={32} /></Link>
           <button className={`btn btn-ghost btn-sm btn-icon ${styles.toggle}`} onClick={() => setChatOpen((v) => !v)} title={chatOpen ? "Hide chat (⌘B)" : "Show chat (⌘B)"} aria-label="Toggle chat">
             <PanelIcon />
           </button>

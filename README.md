@@ -1,4 +1,4 @@
-# Glint
+# Crafting Table
 
 Describe a frontend. Watch it build. Edit the code. Publish it.
 

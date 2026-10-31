@@ -51,7 +51,7 @@ export function NewProjectForm({ signedIn, turnstileSiteKey }: { signedIn: boole
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); start(); } }}
-          placeholder="Ask Glint to build a landing page, a dashboard, a portfolio…"
+          placeholder="Ask Crafting Table to build a landing page, a dashboard, a portfolio…"
           rows={3}
           maxLength={4000}
           disabled={busy}

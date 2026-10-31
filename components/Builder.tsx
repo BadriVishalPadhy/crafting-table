@@ -151,7 +151,7 @@ export function Builder(p: Props) {
     root.file("tsconfig.json", JSON.stringify({ compilerOptions: { target: "ES2020", jsx: "react-jsx", module: "ESNext", moduleResolution: "bundler", strict: true, skipLibCheck: true }, include: ["src"] }, null, 2));
     root.file("src/index.tsx", `import React, { StrictMode } from "react";\nimport { createRoot } from "react-dom/client";\nimport "./styles.css";\nimport App from "./App";\ncreateRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);\n`);
     for (const [path, code] of Object.entries(files)) root.file(`src${path}`, code);
-    root.file("README.md", `# ${name}\n\nBuilt with Glint.\n\n\`\`\`\nnpm install\nnpm run dev\n\`\`\`\n`);
+    root.file("README.md", `# ${name}\n\nBuilt with Crafting Table.\n\n\`\`\`\nnpm install\nnpm run dev\n\`\`\`\n`);
     const blob = await zip.generateAsync({ type: "blob" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `${folder}.zip`; a.click();
@@ -209,13 +209,13 @@ export function Builder(p: Props) {
             )}
             {turns.map((t) => (
               <div key={t.id} className={`${styles.turn} ${styles[t.role]}`}>
-                {t.role === "assistant" && <div className={styles.who}><span className={styles.markSm} />Glint</div>}
+                {t.role === "assistant" && <div className={styles.who}><span className={styles.markSm} />Crafting Table</div>}
                 <div className={styles.turnText}>{t.text}</div>
               </div>
             ))}
             {busy && (
               <div className={`${styles.turn} ${styles.assistant}`}>
-                <div className={styles.who}><span className={styles.markSm} />Glint</div>
+                <div className={styles.who}><span className={styles.markSm} />Crafting Table</div>
                 <div className={styles.building}>
                   <div className={styles.buildingHead}><span className={styles.pulse} />{liveText ? "Writing files" : "Thinking"}</div>
                   {liveText && <pre className={styles.live}>{tail(liveText)}</pre>}

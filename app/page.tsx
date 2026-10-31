@@ -16,7 +16,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
       <div className={styles.glow} aria-hidden="true" />
 
       <nav className={styles.nav}>
-        <Link href="/" className={styles.brand}><span className={styles.brandMark} />Glint</Link>
+        <Link href="/" className={styles.brand}><span className={styles.brandMark} />Crafting Table</Link>
         <div className={styles.navRight}>
           {session ? (
             <>
@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
 
       <header className={styles.hero}>
         <h1 className={styles.title}>What do you want to build?</h1>
-        <p className={styles.lede}>Describe a frontend. Glint writes the React, shows it live, and lets you edit the code or publish it in one click.</p>
+        <p className={styles.lede}>Describe a frontend. Crafting Table writes the React, shows it live, and lets you edit the code or publish it in one click.</p>
       </header>
 
       {!configured && (
@@ -53,7 +53,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         <section className={styles.gallery}>
           <div className={styles.galleryHead}>
             <span className="label">Recently published</span>
-            <span className="muted">Built by people with Glint</span>
+            <span className="muted">Built by people with Crafting Table</span>
           </div>
           <div className={styles.galleryGrid}>
             {recent.map((p, i) => (

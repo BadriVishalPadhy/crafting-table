@@ -11,8 +11,8 @@ export async function GET(req: Request) {
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const jar = await cookies();
-  const expected = jar.get("glint_oauth_state")?.value;
-  jar.delete("glint_oauth_state");
+  const expected = jar.get("craftingtable_oauth_state")?.value;
+  jar.delete("craftingtable_oauth_state");
 
   if (!code || !state || !expected || state !== expected) {
     return NextResponse.redirect(`${siteUrl()}/?error=oauth_state`);

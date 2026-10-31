@@ -45,7 +45,7 @@ export function clientIp(headers: Headers): string {
 }
 
 export function hashKey(key: string): string {
-  const salt = process.env.IP_HASH_SALT ?? "glint";
+  const salt = process.env.IP_HASH_SALT ?? "crafting-table";
   return createHash("sha256").update(`${salt}:${key}`).digest("hex").slice(0, 32);
 }
 

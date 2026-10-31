@@ -6,7 +6,7 @@ export default function NotFound() {
       <div style={{ textAlign: "center", display: "grid", gap: 10 }}>
         <h1>Page not found</h1>
         <p className="muted">That link does not go anywhere.</p>
-        <Link href="/" className="btn">Back to Glint</Link>
+        <Link href="/" className="btn">Back to Crafting Table</Link>
       </div>
     </main>
   );

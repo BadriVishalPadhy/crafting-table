@@ -10,7 +10,7 @@ export interface Session {
   exp: number; // unix seconds
 }
 
-const COOKIE = "glint_session";
+const COOKIE = "craftingtable_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
 
 function secret(): string {

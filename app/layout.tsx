@@ -6,7 +6,7 @@ const body = Geist({ subsets: ["latin"], variable: "--font-body" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: { default: "Glint", template: "%s | Glint" },
+  title: { default: "Crafting Table", template: "%s | Crafting Table" },
   description: "Describe a frontend. Watch it build. Edit the code. Publish it.",
 };
 

@@ -26,10 +26,10 @@ export async function register() {
   }
 
   if (problems.length) {
-    const msg = `[glint] configuration problems:\n - ${problems.join("\n - ")}`;
+    const msg = `[crafting-table] configuration problems:\n - ${problems.join("\n - ")}`;
     if (prod) throw new Error(msg);
     console.warn(msg + "\n(dev mode: continuing)");
   } else {
-    console.log("[glint] configuration ok");
+    console.log("[crafting-table] configuration ok");
   }
 }

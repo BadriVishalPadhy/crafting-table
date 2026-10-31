@@ -5,7 +5,7 @@ export const metadata = { title: "Privacy" };
 export default function PrivacyPage() {
   return (
     <main style={{ maxWidth: 680, margin: "0 auto", padding: "40px 16px 64px", display: "grid", gap: 16, lineHeight: 1.6 }}>
-      <Link href="/" className="muted" style={{ textDecoration: "none", fontSize: 13 }}>Glint</Link>
+      <Link href="/" className="muted" style={{ textDecoration: "none", fontSize: 13 }}>Crafting Table</Link>
       <h1>Privacy</h1>
       <p><b>What we store.</b> When you sign in with GitHub we store your GitHub user id, username and avatar URL. We store the projects you create: their name, the generated code files, your chat requests and the assistant&apos;s short summaries, and the cost each generation used. We do not receive or store your GitHub email or any repository data; the sign-in asks for public profile access only.</p>
       <p><b>What leaves our servers.</b> Your chat requests and the current project files are sent to Anthropic&apos;s API to generate code. Published apps are bundled in the visitor&apos;s browser using CodeSandbox&apos;s Sandpack service, which receives the published files. We do not sell or share your data with anyone else.</p>

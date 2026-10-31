@@ -21,7 +21,7 @@ export default async function ProjectsPage() {
   return (
     <main className={styles.main}>
       <nav className={styles.nav}>
-        <Link href="/" className={styles.brand}><span className={styles.brandMark} />Glint</Link>
+        <Link href="/" className={styles.brand}><span className={styles.brandMark} />Crafting Table</Link>
         <div className={styles.navRight}>
           <form action="/api/auth/logout" method="post"><button className="btn btn-ghost btn-sm" type="submit">Sign out</button></form>
           {session.avatarUrl && <img className={styles.avatar} src={session.avatarUrl} alt="" width={28} height={28} />}

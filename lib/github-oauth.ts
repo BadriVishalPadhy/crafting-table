@@ -33,7 +33,7 @@ export interface GitHubProfile {
 export async function exchangeCode(code: string): Promise<GitHubProfile> {
   const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
     method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json", "User-Agent": "glint" },
+    headers: { Accept: "application/json", "Content-Type": "application/json", "User-Agent": "crafting-table" },
     body: JSON.stringify({
       client_id: process.env.GITHUB_CLIENT_ID,
       client_secret: process.env.GITHUB_CLIENT_SECRET,
@@ -46,7 +46,7 @@ export async function exchangeCode(code: string): Promise<GitHubProfile> {
   if (!token.access_token) throw new Error(`GitHub token exchange failed: ${token.error ?? tokenRes.status}`);
 
   const userRes = await fetch("https://api.github.com/user", {
-    headers: { Authorization: `Bearer ${token.access_token}`, Accept: "application/vnd.github+json", "User-Agent": "glint" },
+    headers: { Authorization: `Bearer ${token.access_token}`, Accept: "application/vnd.github+json", "User-Agent": "crafting-table" },
     signal: AbortSignal.timeout(10_000),
   });
   if (!userRes.ok) throw new Error(`GitHub user lookup failed: ${userRes.status}`);

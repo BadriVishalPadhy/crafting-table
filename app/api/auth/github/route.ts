@@ -11,6 +11,6 @@ export async function GET() {
   }
   const state = crypto.randomUUID().replace(/-/g, "");
   const jar = await cookies();
-  jar.set("glint_oauth_state", state, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 });
+  jar.set("craftingtable_oauth_state", state, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 });
   return NextResponse.redirect(authorizeUrl(state));
 }
